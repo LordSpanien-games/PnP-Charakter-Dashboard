@@ -64,8 +64,8 @@ Gate: `npm test` grün **und** CI grün
 | # | Datei | Änderung | Commit-Betreff | Status |
 |---|-------|----------|----------------|--------|
 | 11 | `package.json` | devDependencies `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `jsdom`; Skript `test` | `Chore: Vitest und Testing-Library als devDependencies` | erledigt in 669ec53 |
-| 12 | `vitest.config.ts` | neu: Test-Umgebung, `include`-Muster, Setup-Datei | `Chore: Vitest-Konfiguration anlegen` | in Arbeit |
-| 13 | `src/test/setup.ts` | neu: jest-dom-Setup, Aufräumen nach jedem Test | `Chore: Test-Setup anlegen` | offen |
+| 12 | `vitest.config.ts` | neu: Test-Umgebung, `include`-Muster, Setup-Datei | `Chore: Vitest-Konfiguration anlegen` | erledigt in 89d39a0 |
+| 13 | `src/test/setup.ts` | neu: jest-dom-Setup, Aufräumen nach jedem Test | `Chore: Test-Setup anlegen` | in Arbeit |
 | 14 | `src/systems/pathfinder/__tests__/pathfinderWeaponModel.test.ts` | neu: Portierung der Prüfungen 1–12 aus `verifyWeaponModel.ts` | `Test(pathfinder): Waffenmodell-Tests auf Vitest portieren` | offen |
 | 15 | `src/systems/pathfinder/__tests__/pathfinderAttackProfile.test.ts` | neu: Angriffsprofil, Krit-Semantik, Schadenssummen | `Test(pathfinder): Angriffsprofil- und Krit-Tests ergaenzen` | offen |
 | 16 | `src/systems/pathfinder/__tests__/pathfinderCombatHistory.test.ts` | neu: Kampfhistorie-Logik | `Test(pathfinder): Kampfhistorie-Tests ergaenzen` | offen |
