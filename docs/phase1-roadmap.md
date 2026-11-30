@@ -56,14 +56,14 @@ Gate: `npx tsc --noEmit` meldet **0 Fehler** — **erreicht** (Stand nach Schrit
 | 7 | `src/components/sheets/ShadowrunSheet.tsx` | 3 Typfehler | `Fix: Typfehler in ShadowrunSheet beheben` | erledigt in 957e22f |
 | 8 | `src/components/sheets/PathfinderSheet.tsx` | 2 Typfehler | `Fix: Typfehler in PathfinderSheet beheben` | erledigt in 3e90ba8 |
 | 9 | `src/systems/pathfinder/PathfinderLevelUpView.tsx` | 5 Typfehler | `Fix(pathfinder): Typfehler in PathfinderLevelUpView beheben` | erledigt in 3b34230 |
-| 10 | `src/systems/pathfinder/pathfinderRules.ts` | 1 Typfehler | `Fix(pathfinder): Typfehler in pathfinderRules beheben` | in Arbeit |
+| 10 | `src/systems/pathfinder/pathfinderRules.ts` | 1 Typfehler | `Fix(pathfinder): Typfehler in pathfinderRules beheben` | erledigt in 4064271 |
 
 ### Phase B: Vitest + React Testing Library
 Gate: `npm test` grün **und** CI grün
 
 | # | Datei | Änderung | Commit-Betreff | Status |
 |---|-------|----------|----------------|--------|
-| 11 | `package.json` | devDependencies `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `jsdom`; Skript `test` | `Chore: Vitest und Testing-Library als devDependencies` | offen |
+| 11 | `package.json` | devDependencies `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `jsdom`; Skript `test` | `Chore: Vitest und Testing-Library als devDependencies` | in Arbeit |
 | 12 | `vitest.config.ts` | neu: Test-Umgebung, `include`-Muster, Setup-Datei | `Chore: Vitest-Konfiguration anlegen` | offen |
 | 13 | `src/test/setup.ts` | neu: jest-dom-Setup, Aufräumen nach jedem Test | `Chore: Test-Setup anlegen` | offen |
 | 14 | `src/systems/pathfinder/__tests__/pathfinderWeaponModel.test.ts` | neu: Portierung der Prüfungen 1–12 aus `verifyWeaponModel.ts` | `Test(pathfinder): Waffenmodell-Tests auf Vitest portieren` | offen |
