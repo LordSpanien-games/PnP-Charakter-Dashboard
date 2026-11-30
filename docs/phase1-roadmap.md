@@ -69,8 +69,8 @@ Gate: `npm test` grün **und** CI grün
 | 14 | `src/systems/pathfinder/__tests__/pathfinderWeaponModel.test.ts` | neu: Portierung der Prüfungen 1–12 aus `verifyWeaponModel.ts` | `Test(pathfinder): Waffenmodell-Tests auf Vitest portieren` | erledigt in 3378f01 |
 | 15 | `src/systems/pathfinder/__tests__/pathfinderAttackProfile.test.ts` | neu: Angriffsprofil, Krit-Semantik, Schadenssummen | `Test(pathfinder): Angriffsprofil- und Krit-Tests ergaenzen` | erledigt in f4c18ae |
 | 16 | `src/systems/pathfinder/__tests__/pathfinderCombatHistory.test.ts` | neu: Kampfhistorie-Logik | `Test(pathfinder): Kampfhistorie-Tests ergaenzen` | erledigt in 24d283c |
-| 17 | `src/systems/pathfinder/__tests__/PathfinderDiceOverview.test.tsx` | neu: UI-Test „Krit lässt den Normalwurf-Eingabewert nicht verschwinden" | `Test(pathfinder): UI-Test fuer Krit-Zusatzwurf ergaenzen` | in Arbeit |
-| 18 | `scripts/verifyWeaponModel.ts` | löschen – vollständig durch Vitest ersetzt | `Chore: Altes Pruefskript durch Vitest ersetzen` | offen |
+| 17 | `src/systems/pathfinder/__tests__/PathfinderDiceOverview.test.tsx` | neu: UI-Test „Krit lässt den Normalwurf-Eingabewert nicht verschwinden" | `Test(pathfinder): UI-Test fuer Krit-Zusatzwurf ergaenzen` | erledigt in f52b4a5 |
+| 18 | `scripts/verifyWeaponModel.ts` | löschen – vollständig durch Vitest ersetzt | `Chore: Altes Pruefskript durch Vitest ersetzen` | in Arbeit |
 | 19 | `.github/workflows/deploy.yml` | Testschritt vor dem Build | `CI: Tests vor dem Build ausfuehren` | offen |
 
 ### Phase C: Prettier (Formatierung)

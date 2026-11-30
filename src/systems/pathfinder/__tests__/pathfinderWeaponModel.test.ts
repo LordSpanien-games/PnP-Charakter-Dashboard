@@ -1,6 +1,21 @@
 import {describe, expect, it} from 'vitest';
 import {normalizeWeaponData, splitDiceAndFlat} from '../pathfinderWeaponModel';
-import {rollValueKey} from '../pathfinderAttackProfile';
+import {buildAttackProfile, rollValueKey} from '../pathfinderAttackProfile';
+
+const legacyCtx = {
+  attributes: {ST: 16, GE: 14, KO: 14, IN: 10, WE: 10, CH: 8},
+  level: 5,
+  classId: 'rogue',
+  raceId: 'human',
+  sizeMod: {attackAndAc: 0, cmbAndCmd: 0},
+  sneakAttackActive: false,
+  twoWeaponFighting: false,
+  attackAttribute: 'GE' as const,
+  characterModifiers: [],
+  activeConditions: [] as string[],
+  activeWeapons: [],
+  inventory: [],
+};
 
 describe('splitDiceAndFlat', () => {
   it('trennt Wuerfel und Flachanteil', () => {
@@ -130,5 +145,22 @@ describe('Stabilität der Legacy-IDs', () => {
     expect(rollValueKey('w1::0', legacyA.damageComponents?.[0]?.id ?? '')).toBe(
       rollValueKey('w1::0', legacyB.damageComponents?.[0]?.id ?? ''),
     );
+  });
+
+  it('behält die IDs der Schadenszeilen (Eingabefelder bleiben befüllt)', () => {
+    const buildDamageLineIds = () =>
+      buildAttackProfile(
+        {
+          id: 'w1',
+          name: 'Altschwert',
+          category: 'weapon',
+          location: 'equipped',
+          isActiveWeapon: true,
+          weaponData: {isMelee: true, baseDice: '1W6', magicBonus: 2, damageAttribute: 'ST'},
+        },
+        legacyCtx,
+      ).damageLines.map(l => l.id);
+
+    expect(buildDamageLineIds()).toEqual(buildDamageLineIds());
   });
 });
