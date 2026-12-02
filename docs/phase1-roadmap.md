@@ -70,8 +70,8 @@ Gate: `npm test` grün **und** CI grün
 | 15 | `src/systems/pathfinder/__tests__/pathfinderAttackProfile.test.ts` | neu: Angriffsprofil, Krit-Semantik, Schadenssummen | `Test(pathfinder): Angriffsprofil- und Krit-Tests ergaenzen` | erledigt in f4c18ae |
 | 16 | `src/systems/pathfinder/__tests__/pathfinderCombatHistory.test.ts` | neu: Kampfhistorie-Logik | `Test(pathfinder): Kampfhistorie-Tests ergaenzen` | erledigt in 24d283c |
 | 17 | `src/systems/pathfinder/__tests__/PathfinderDiceOverview.test.tsx` | neu: UI-Test „Krit lässt den Normalwurf-Eingabewert nicht verschwinden" | `Test(pathfinder): UI-Test fuer Krit-Zusatzwurf ergaenzen` | erledigt in f52b4a5 |
-| 18 | `scripts/verifyWeaponModel.ts` | löschen – vollständig durch Vitest ersetzt | `Chore: Altes Pruefskript durch Vitest ersetzen` | in Arbeit |
-| 19 | `.github/workflows/deploy.yml` | Testschritt vor dem Build | `CI: Tests vor dem Build ausfuehren` | offen |
+| 18 | `scripts/verifyWeaponModel.ts` | löschen – vollständig durch Vitest ersetzt | `Chore: Altes Pruefskript durch Vitest ersetzen` | erledigt in 2683a1b |
+| 19 | `package.json` | `prebuild`-Hook: `npm run lint && npm test` vor dem Build – CI ruft `npm run build` und führt damit Typecheck + Tests automatisch aus | `CI: Tests vor dem Build ausfuehren` | in Arbeit |
 
 ### Phase C: Prettier (Formatierung)
 Gate: `npm run build` grün nach **jedem** Commit
@@ -93,7 +93,7 @@ Gate: `npm run lint`, `npm test`, `npm run build` grün **und** CI grün
 | 26 | `package.json` | devDependencies `eslint`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`; Skript `lint:eslint` | `Chore: ESLint und Plugins als devDependencies` | offen |
 | 27 | `eslint.config.js` | neu: Flat Config ohne Formatierungsregeln (macht Prettier) | `Chore: ESLint-Konfiguration anlegen` | offen |
 | 28 | (nach Schritt 27 ermitteln) | ESLint-Funde beheben, Datei für Datei, ein Commit je Datei | `Fix: ESLint-Fundstelle in <datei> beheben` | offen |
-| 29 | `.github/workflows/deploy.yml` | Lintschritt | `CI: Lint-Pruefung ergaenzen` | offen |
+| 29 | `package.json` | `prebuild`-Hook um `npm run lint:eslint` ergänzen – Lint läuft damit in CI vor dem Build | `CI: Lint-Pruefung ergaenzen` | offen |
 | 30 | `docs/phase1-roadmap.md` | Abschlussvermerk, Status auf abgeschlossen | `Docs: Roadmap Phase 1 abschliessen` | offen |
 
 ## Regeln
@@ -119,4 +119,15 @@ Gate: `npm run lint`, `npm test`, `npm run build` grün **und** CI grün
 
 ## Abweichungen von der Planung
 
-- (wird fortgeschrieben)
+- **Schritt 19 (2026-12-02):** Testschritt nicht in `.github/workflows/deploy.yml`, sondern als
+  npm-`prebuild`-Hook in `package.json` umgesetzt. Grund: Das OAuth-Token des gh-CLI hat nur die
+  Scopes `gist`, `read:org`, `repo` — GitHub lehnt jeden Push ab, der eine Datei unter
+  `.github/workflows/` ändert (`refusing to allow an OAuth App to create or update workflow
+  ... without workflow scope`). Der erste Versuch (Commit `6da6104`, nie gepusht) wurde deshalb
+  per `git reset --mixed` aufgelöst und neu umgesetzt.
+  Nebeneffekt: `npm run build` führt jetzt auch lokal immer erst Typecheck und Tests aus.
+  Ein Device-Flow mit `workflow`-Scope wurde zweimal gestartet, aber nicht im Browser bestätigt
+  (Codes liefen ab). Falls der Scope später vorhanden ist, kann der Schritt zusätzlich als
+  expliziter CI-Step nachgezogen werden — nötig ist das nicht.
+- **Schritt 29 (Planung angepasst):** Aus demselben Grund wird auch der ESLint-Schritt über den
+  `prebuild`-Hook eingebunden statt über die Workflow-Datei.
