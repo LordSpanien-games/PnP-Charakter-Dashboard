@@ -75,6 +75,41 @@ export const calculateWeaponPool = (
 export const makeId = () => `item_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
 // ───────────────────────────────────────────────────────────
+// Edge-Pool (verbrauchbarer Attributswert)
+// ───────────────────────────────────────────────────────────
+
+export interface EdgePool {
+  current: number;
+  max: number;
+}
+
+/**
+ * Edge-Pool eines Charakters:
+ * - Das Maximum folgt immer dem EDG-Attribut (Attributssteigerungen wirken sofort).
+ * - Fehlt die Ressource (Bestandscharakter), gilt der Pool als voll.
+ * - Steigt das Attribut, wachsen die verfügbaren Punkte um dieselbe Differenz;
+ *   sinkt es, werden die Punkte entsprechend gekürzt.
+ */
+export const getEdgePool = (
+  resource: { current?: number; max?: number } | undefined,
+  edgeAttribute: number
+): EdgePool => {
+  const max = Math.max(0, Math.floor(Number(edgeAttribute) || 0));
+  if (!resource) return { current: max, max };
+
+  const storedMax =
+    typeof resource.max === "number" && Number.isFinite(resource.max) ? resource.max : max;
+  const storedCurrent =
+    typeof resource.current === "number" && Number.isFinite(resource.current)
+      ? resource.current
+      : max;
+  const delta = max - storedMax;
+  const current = Math.min(max, Math.max(0, storedCurrent + delta));
+
+  return { current, max };
+};
+
+// ───────────────────────────────────────────────────────────
 // Decker: Cyberdeck & Matrix
 // ───────────────────────────────────────────────────────────
 
