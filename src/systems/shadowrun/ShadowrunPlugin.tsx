@@ -25,6 +25,7 @@ import {
   calculateConditionMonitors,
   calculateEssence,
   calculateWeaponPool,
+  getEdgePool,
   makeId,
   ShadowrunCyberdeck,
   ShadowrunWeaponData,
@@ -36,6 +37,7 @@ import {
   reassignDeckAttributeValue,
 } from "./shadowrunRules";
 import { ShadowrunSkillsBlock } from "./ShadowrunSkillsBlock";
+import { ShadowrunEdgeCard } from "./ShadowrunEdgeCard";
 
 const METATYPES = ["Mensch", "Elf", "Zwerg", "Ork", "Troll"];
 
@@ -63,6 +65,7 @@ const createBase = (name: string, subTitle: string | undefined, attrs: Record<st
     resources: {
       physical: { current: 0, max: condMon.physical },
       stun: { current: 0, max: condMon.stun },
+      edge: { current: attrs.EDG, max: attrs.EDG },
     },
     systemData: { metatype: "Mensch", initiativeDice: 1 },
   };
@@ -308,6 +311,9 @@ const ShadowrunOverview: React.FC<PluginViewProps> = ({ character, isEditing, on
                 className="w-14 bg-black border border-zinc-700 rounded px-1 py-0.5 text-white text-center" />
             </div>
           )}
+        </div>
+        <div className="sm:col-span-2">
+          <ShadowrunEdgeCard character={character} onUpdate={onUpdate} />
         </div>
       </div>
 
@@ -650,7 +656,7 @@ const ShadowrunOverview: React.FC<PluginViewProps> = ({ character, isEditing, on
 // KAMPF-REITER
 // ═══════════════════════════════════════════════════════════
 
-const ShadowrunCombatView: React.FC<PluginViewProps> = ({ character }) => {
+const ShadowrunCombatView: React.FC<PluginViewProps> = ({ character, onUpdate }) => {
   const attrs = getAttrs(character);
   const essence = calculateEssence(character.inventory);
   const limits = calculateLimits(attrs, essence);
@@ -679,6 +685,8 @@ const ShadowrunCombatView: React.FC<PluginViewProps> = ({ character }) => {
           <ValueBadge label="Verteidigungspool" value={attrs.REA + attrs.INT} color="text-emerald-400" />
         </div>
       </div>
+
+      <ShadowrunEdgeCard character={character} onUpdate={onUpdate} compact />
 
       <div className="p-4 bg-zinc-900 border border-zinc-800 rounded-xl space-y-3">
         <div className="text-xs font-mono font-bold text-zinc-300">Waffenpool-Herleitung</div>
@@ -833,6 +841,7 @@ export const ShadowrunPlugin: SystemPlugin = {
   resourceDefinitions: [
     { key: "physical", label: "Körperlicher Schaden", hasMax: true },
     { key: "stun", label: "Geistiger Schaden (Stun)", hasMax: true },
+    { key: "edge", label: "Edge", hasMax: true },
   ],
 
   createBlankCharacter: (name, subTitle) =>
