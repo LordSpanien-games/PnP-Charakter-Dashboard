@@ -13,23 +13,58 @@ export const ValueBadge: React.FC<{ label: string; value: React.ReactNode; color
  * Einheitliche Wert-Kachel (Label + grosser Wert + optionaler Untertitel).
  * Die Optik aller Anzeigefelder wird zentral hier gesteuert, statt pro Feld
  * dieselben CSS-Klassen zu wiederholen. `editContent` ersetzt im Bearbeiten-Modus
- * die Wertanzeige durch ein Eingabefeld.
+ * die Wertanzeige durch ein Eingabefeld, `footer` haengt zusaetzliche Elemente
+ * (z. B. Buttons) unter den Wert.
  */
+export type StatTileVariant = "default" | "cyan" | "emerald" | "plain";
+export type StatTileSize = "sm" | "md";
+
+/** Rahmen/Hintergrund je Variante. */
+const STAT_TILE_VARIANT: Record<StatTileVariant, string> = {
+  default: "bg-zinc-900 border border-zinc-800",
+  cyan: "bg-zinc-900 border border-cyan-800/40",
+  emerald: "bg-emerald-950/20 border border-emerald-800/40",
+  plain: "bg-black/40 border border-transparent",
+};
+
+/** Typografie je Groesse (Label / Wert / Untertitel). */
+const STAT_TILE_SIZE: Record<StatTileSize, { box: string; label: string; value: string; sub: string }> = {
+  sm: {
+    box: "p-2 rounded-lg",
+    label: "text-[11px] uppercase text-zinc-400 font-mono mb-1 leading-tight",
+    value: "text-lg font-bold text-white",
+    sub: "text-[10px] text-zinc-400 font-mono mt-0.5 leading-tight",
+  },
+  md: {
+    box: "p-3 rounded-xl",
+    label: "text-xs uppercase text-zinc-400 font-mono mb-1 leading-tight",
+    value: "text-xl font-bold text-white",
+    sub: "text-[11px] text-zinc-400 font-mono mt-0.5 leading-tight",
+  },
+};
+
 export const StatTile: React.FC<{
   label: string;
   value: React.ReactNode;
   subLabel?: string;
   editContent?: React.ReactNode;
   valueClassName?: string;
-}> = ({ label, value, subLabel, editContent, valueClassName }) => (
-  <div className="p-3 bg-zinc-900 border border-zinc-800 rounded-xl text-center">
-    <div className="text-xs uppercase text-zinc-400 font-mono mb-1 leading-tight">{label}</div>
-    {editContent !== undefined ? editContent : (
-      <div className={valueClassName ?? "text-xl font-bold text-white"}>{value}</div>
-    )}
-    {subLabel && <div className="text-[11px] text-zinc-400 font-mono mt-0.5 leading-tight">{subLabel}</div>}
-  </div>
-);
+  variant?: StatTileVariant;
+  size?: StatTileSize;
+  footer?: React.ReactNode;
+}> = ({ label, value, subLabel, editContent, valueClassName, variant = "default", size = "md", footer }) => {
+  const s = STAT_TILE_SIZE[size];
+  return (
+    <div className={`${s.box} ${STAT_TILE_VARIANT[variant]} text-center`}>
+      <div className={s.label}>{label}</div>
+      {editContent !== undefined ? editContent : (
+        <div className={valueClassName ?? s.value}>{value}</div>
+      )}
+      {subLabel && <div className={s.sub}>{subLabel}</div>}
+      {footer && <div className="mt-2">{footer}</div>}
+    </div>
+  );
+};
 
 export const ChargeTracker: React.FC<{
   current: number;
