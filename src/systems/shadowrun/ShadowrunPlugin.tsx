@@ -7,6 +7,7 @@ import { SystemPlugin, AttributePool, PluginViewProps } from "../../core/SystemP
 import { GenericCharacter, createEmptyGenericCharacter, InventoryItem } from "../../core/types";
 import {
   ValueBadge,
+  StatTile,
   ChargeTracker,
   ValueStepper,
   SourceReferenceBadges,
@@ -255,39 +256,26 @@ const ShadowrunOverview: React.FC<PluginViewProps> = ({ character, isEditing, on
       {/* Attribute */}
       <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
         {ATTR_KEYS.map((key) => (
-          <div key={key} className="p-3 bg-zinc-900 border border-zinc-800 rounded-xl text-center">
-            <div className="text-[9px] uppercase text-zinc-500 font-mono mb-1">{key}</div>
-            {isEditing ? (
+          <StatTile
+            key={key}
+            label={key}
+            subLabel={ATTR_LABELS[key]}
+            value={attrs[key]}
+            editContent={isEditing ? (
               <input type="number" value={attrs[key]} onChange={(e) => updateAttr(key, Number(e.target.value))}
                 className="w-full bg-black border border-zinc-700 rounded-lg text-center text-lg font-bold text-white py-1" />
-            ) : <div className="text-xl font-bold text-white">{attrs[key]}</div>}
-            <div className="text-[9px] text-zinc-500 font-mono mt-0.5">{ATTR_LABELS[key]}</div>
-          </div>
+            ) : undefined}
+          />
         ))}
       </div>
 
       {/* Essenz, Initiative, Limits */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div className="p-3 bg-zinc-900 border border-zinc-800 rounded-xl text-center">
-          <div className="text-[9px] uppercase text-zinc-500 font-mono mb-1">Essenz</div>
-          <div className="text-xl font-bold text-white">{essence.toFixed(2)}</div>
-        </div>
-        <div className="p-3 bg-zinc-900 border border-zinc-800 rounded-xl text-center">
-          <div className="text-[9px] uppercase text-zinc-500 font-mono mb-1">Initiative</div>
-          <div className="text-lg font-bold text-white">{init.base} + {init.dice}W6</div>
-        </div>
-        <div className="p-3 bg-zinc-900 border border-zinc-800 rounded-xl text-center">
-          <div className="text-[9px] uppercase text-zinc-500 font-mono mb-1">Limit Körperlich</div>
-          <div className="text-lg font-bold text-white">{limits.physical}</div>
-        </div>
-        <div className="p-3 bg-zinc-900 border border-zinc-800 rounded-xl text-center">
-          <div className="text-[9px] uppercase text-zinc-500 font-mono mb-1">Limit Geistig</div>
-          <div className="text-lg font-bold text-white">{limits.mental}</div>
-        </div>
-        <div className="p-3 bg-zinc-900 border border-zinc-800 rounded-xl text-center">
-          <div className="text-[9px] uppercase text-zinc-500 font-mono mb-1">Limit Sozial</div>
-          <div className="text-lg font-bold text-white">{limits.social}</div>
-        </div>
+        <StatTile label="Essenz" value={essence.toFixed(2)} />
+        <StatTile label="Initiative" value={`${init.base} + ${init.dice}W6`} valueClassName="text-lg font-bold text-white" />
+        <StatTile label="Limit Körperlich" value={limits.physical} valueClassName="text-lg font-bold text-white" />
+        <StatTile label="Limit Geistig" value={limits.mental} valueClassName="text-lg font-bold text-white" />
+        <StatTile label="Limit Sozial" value={limits.social} valueClassName="text-lg font-bold text-white" />
       </div>
 
       {/* Zustandsmonitore */}
