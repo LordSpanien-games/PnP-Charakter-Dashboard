@@ -8,12 +8,13 @@ zuerst diese Datei + `git log --oneline -10` lesen, dann gezielt weiterarbeiten.
 
 ---
 
-## Aktueller Stand (Stand: 2026-12-02)
+## Aktueller Stand (Stand: 2026-12-09)
 
 | Bereich | Status | Commit |
 |---------|--------|--------|
 | Phase 1 (ESLint/Prettier/Vitest/Storybook) | Vitest + Prettier aktiv, ESLint offen | `4f8cb17` |
 | Shadowrun Edge als verbrauchbarer Pool | ✅ fertig | `3a9effa` |
+| Shadowrun Finanzen: Nuyen, Lifestyle, Kontoverlauf | ✅ fertig | `adbf2ec` |
 
 ### Offen / nächste Schritte
 - ESLint-Setup (Phase 1 letzter offener Punkt) — noch nicht begonnen
@@ -49,6 +50,55 @@ Geistiger Schaden) steht die Edge-Karte. Kampf-Reiter → direkt unter „Initia
 Verteidigung“, dort kompakt ohne Kästchen.
 
 **Commits (file-by-file):** `cae415c` → `2368d77` → `f9834fb` → `3a9effa` (gepusht).
+
+---
+
+### Shadowrun: Finanzen, Lifestyle & Kontoverlauf (2026-12-09)
+**Ziel:** Nuyen-Guthaben und Lebensstil im Dashboard bearbeiten, einen
+Kontoverlauf mit Ein- und Abgängen führen und den Lifestyle per Tastendruck
+(auch anteilig) abziehen können.
+
+**Umgesetzt:**
+- `src/systems/shadowrun/shadowrunFinance.ts` (neu) — reine, testbare Logik:
+  `getShadowrunBalance`, `getLifestyleName/Cost`, `normalizeEntries`,
+  `bookEntry`, `setBalance`, `editEntry`, `removeEntry`,
+  `lifestyleDeductionAmount` (anteiliger Abzug), `parseAmountInput`
+  (deutsche Schreibweise „1.234,50").
+- `src/systems/shadowrun/ShadowrunFinanceCard.tsx` (neu) — Karte mit
+  Guthaben-Anzeige, Lifestyle-Badges, Buttons „Voll abziehen" /
+  „Halben Lifestyle" / „Teilbetrag abziehen", freier Buchung
+  (Beschreibung + Betrag, Eingang/Ausgang), Kontoverlauf mit
+  Bearbeiten/Löschen je Eintrag. Stammdaten (Guthaben, Lifestyle, Kosten)
+  nur im Bearbeiten-Modus.
+- `src/systems/shadowrun/ShadowrunPlugin.tsx` — Finanz-Karte in der Übersicht
+  (ersetzt die rein lesende `CurrencyHistoryCard`), neuer Reiter
+  „💰 Finanzen", Standard-Lifestyle „Mittelstand" (5.000 ¥) in `createBase`.
+- `src/core/markdownExport.ts` — „Kosten/Monat" in den Finanzen-Export.
+- Datenablage: Guthaben in `character.currency["¥"]`, Verlauf in
+  `character.systemData.nuyenHistory`, Lifestyle in
+  `systemData.lifestyle` / `systemData.lifestyleCost` (Legacy-Feldnamen
+  bleiben kompatibel).
+
+**Verifiziert:** `tsc --noEmit` sauber · 87/87 Vitest-Tests grün ·
+`vite build` ok · live im Browser geprüft (halber Lifestyle 18.500 → 16.000 ¥,
+freier Teilbetrag 1.250 ¥, freie Ausgabe/Eingang, Guthaben-Setzen mit
+Korrekturbuchung, Lifestyle- und Kostenänderung, Buchung bearbeiten/löschen,
+Reload-Persistenz).
+
+**Fundort in der UI:** Übersicht-Reiter → Karte „Finanzen & Lifestyle" vor der
+Gruppe. Zusätzlich Reiter „💰 Finanzen" in der Reiterleiste.
+
+**Commits (file-by-file):** `cb91b59` → `bfc06c8` → `2733f42` → `955404e` →
+`67d5c39` → `adbf2ec` (gepusht).
+
+**Pitfalls (neu):**
+- React 19 löst `onBlur` über das native `focusout` aus — ein
+  programmatisch gesetztes `blur`-Event löst den Handler nicht aus.
+  Deshalb speichern die Stammdaten-Felder bereits bei `onChange`.
+- `onUpdate` in `App.tsx` merged flach: `systemData` und `currency` muessen
+  bei jedem Update vollstaendig neu zusammengesetzt werden.
+- `useEffect` über `[character.name, balance, …]` überschreibt eine laufende
+  Eingabe beim Buchen; Effekt daher nur noch über `character.name`.
 
 ---
 
