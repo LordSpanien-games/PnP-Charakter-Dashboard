@@ -9,6 +9,28 @@ export const ValueBadge: React.FC<{ label: string; value: React.ReactNode; color
   </div>
 );
 
+/**
+ * Einheitliche Wert-Kachel (Label + grosser Wert + optionaler Untertitel).
+ * Die Optik aller Anzeigefelder wird zentral hier gesteuert, statt pro Feld
+ * dieselben CSS-Klassen zu wiederholen. `editContent` ersetzt im Bearbeiten-Modus
+ * die Wertanzeige durch ein Eingabefeld.
+ */
+export const StatTile: React.FC<{
+  label: string;
+  value: React.ReactNode;
+  subLabel?: string;
+  editContent?: React.ReactNode;
+  valueClassName?: string;
+}> = ({ label, value, subLabel, editContent, valueClassName }) => (
+  <div className="p-3 bg-zinc-900 border border-zinc-800 rounded-xl text-center">
+    <div className="text-xs uppercase text-zinc-400 font-mono mb-1 leading-tight">{label}</div>
+    {editContent !== undefined ? editContent : (
+      <div className={valueClassName ?? "text-xl font-bold text-white"}>{value}</div>
+    )}
+    {subLabel && <div className="text-[11px] text-zinc-400 font-mono mt-0.5 leading-tight">{subLabel}</div>}
+  </div>
+);
+
 export const ChargeTracker: React.FC<{
   current: number;
   max: number;
