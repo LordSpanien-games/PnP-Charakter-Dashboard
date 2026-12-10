@@ -140,6 +140,7 @@ export const exportCharacterToMarkdown = (
     (character.systemData.nuyenHistory as any[]) ||
     [];
   const lifestyle = character.systemData.lifestyle as string | undefined;
+  const lifestyleCost = character.systemData.lifestyleCost as number | undefined;
   const currencyBalance = character.systemData.currencyBalance as number | undefined;
   const currencyUnit = character.systemData.currencyUnit as string | undefined;
 
@@ -149,6 +150,7 @@ export const exportCharacterToMarkdown = (
     currencyEntries.forEach(([unit, amount]) => lines.push(`- **Guthaben:** ${amount} ${unit}`));
     if (currencyBalance !== undefined) lines.push(`- **Guthaben:** ${currencyBalance} ${currencyUnit || ""}`);
     if (lifestyle) lines.push(`- **Lifestyle:** ${lifestyle}`);
+    if (lifestyleCost !== undefined) lines.push(`- **Kosten/Monat:** ${lifestyleCost}`);
     if (currencyHistory.length > 0) {
       lines.push("");
       lines.push("### Letzte Transaktionen");
