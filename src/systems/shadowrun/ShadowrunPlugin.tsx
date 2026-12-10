@@ -12,7 +12,6 @@ import {
   SourceReferenceBadges,
   SourceReferenceEditor,
   PartyCard,
-  CurrencyHistoryCard,
 } from "../../core/uiKit";
 import { applyRest } from "../../core/rest";
 import {
@@ -38,6 +37,7 @@ import {
 } from "./shadowrunRules";
 import { ShadowrunSkillsBlock } from "./ShadowrunSkillsBlock";
 import { ShadowrunEdgeCard } from "./ShadowrunEdgeCard";
+import { ShadowrunFinanceCard } from "./ShadowrunFinanceCard";
 
 const METATYPES = ["Mensch", "Elf", "Zwerg", "Ork", "Troll"];
 
@@ -67,7 +67,13 @@ const createBase = (name: string, subTitle: string | undefined, attrs: Record<st
       stun: { current: 0, max: condMon.stun },
       edge: { current: attrs.EDG, max: attrs.EDG },
     },
-    systemData: { metatype: "Mensch", initiativeDice: 1 },
+    systemData: {
+      metatype: "Mensch",
+      initiativeDice: 1,
+      // Standard-Lifestyle wie im Legacy-Dashboard; ueberschreibbar in der Finanz-Karte.
+      lifestyle: "Mittelstand",
+      lifestyleCost: 5000,
+    },
   };
 };
 
@@ -131,10 +137,6 @@ const ShadowrunOverview: React.FC<PluginViewProps> = ({ character, isEditing, on
   const activeWeapons = character.inventory.filter((i) => i.category === "weapon" && i.location === "equipped");
   const armorItem = character.inventory.find((i) => i.category === "armor" && i.location === "equipped");
 
-  const lifestyle = character.systemData.lifestyle as string | undefined;
-  const lifestyleCost = character.systemData.lifestyleCost as number | undefined;
-  const nuyenHistory = (character.systemData.nuyenHistory as any[]) || [];
-  const nuyenEntries = Object.entries(character.currency || {});
 
   const updateAttr = (key: string, value: number) =>
     onUpdate({ attributes: { ...character.attributes, [key]: value } });
@@ -626,31 +628,27 @@ const ShadowrunOverview: React.FC<PluginViewProps> = ({ character, isEditing, on
         </div>
       </div>
 
-      {/* Lifestyle & Nuyen */}
-      {(nuyenEntries.length > 0 || lifestyle || nuyenHistory.length > 0) && (
-        <CurrencyHistoryCard
-          title="Finanzen & Lifestyle"
-          balanceDisplay={nuyenEntries.length > 0 ? nuyenEntries.map(([unit, amount]) => `${amount} ${unit}`).join(", ") : undefined}
-          entries={nuyenHistory.map((h: any) => ({
-            id: h.id,
-            description: h.description,
-            amount: h.amount,
-            balanceAfter: h.balanceAfter,
-          }))}
-        />
-      )}
-      {(lifestyle || lifestyleCost !== undefined) && (
-        <div className="flex flex-wrap gap-1.5 -mt-3">
-          {lifestyle && <ValueBadge label="Lifestyle" value={lifestyle} color="text-amber-300" />}
-          {lifestyleCost !== undefined && <ValueBadge label="Kosten/Monat" value={lifestyleCost} color="text-amber-300" />}
-        </div>
-      )}
+      {/* Finanzen, Lifestyle & Kontoverlauf */}
+      <ShadowrunFinanceCard character={character} isEditing={isEditing} onUpdate={onUpdate} />
 
       {/* Gruppe */}
       <PartyCard party={character.party} isEditing={isEditing} onUpdate={updateParty} />
     </div>
   );
 };
+
+// ═══════════════════════════════════════════════════════════
+// FINANZEN-REITER
+// ═══════════════════════════════════════════════════════════
+
+const ShadowrunFinanceView: React.FC<PluginViewProps> = ({ character, isEditing, onUpdate }) => (
+  <div className="space-y-4">
+    <div className="text-xs font-mono font-bold text-zinc-300">
+      Nuyen, Lifestyle & Kontoverlauf
+    </div>
+    <ShadowrunFinanceCard character={character} isEditing={isEditing} onUpdate={onUpdate} />
+  </div>
+);
 
 // ═══════════════════════════════════════════════════════════
 // KAMPF-REITER
@@ -964,5 +962,6 @@ export const ShadowrunPlugin: SystemPlugin = {
   { id: "combat", label: "Kampf",    Component: ShadowrunCombatView  },
   { id: "matrix", label: "Matrix",   Component: ShadowrunMatrixView  },
   { id: "karma",  label: "⬆ Karma",  Component: ShadowrunKarmaView   },
+  { id: "finance", label: "💰 Finanzen", Component: ShadowrunFinanceView },
 ],
 };
