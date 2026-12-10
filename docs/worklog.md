@@ -8,13 +8,14 @@ zuerst diese Datei + `git log --oneline -10` lesen, dann gezielt weiterarbeiten.
 
 ---
 
-## Aktueller Stand (Stand: 2026-12-09)
+## Aktueller Stand (Stand: 2026-12-10)
 
 | Bereich | Status | Commit |
 |---------|--------|--------|
 | Phase 1 (ESLint/Prettier/Vitest/Storybook) | Vitest + Prettier aktiv, ESLint offen | `4f8cb17` |
 | Shadowrun Edge als verbrauchbarer Pool | ✅ fertig | `3a9effa` |
 | Shadowrun Finanzen: Nuyen, Lifestyle, Kontoverlauf | ✅ fertig | `adbf2ec` |
+| Shadowrun Übersicht: StatTile-Komponente, größere Feldbeschriftung | ✅ fertig | `7e41303` |
 
 ### Offen / nächste Schritte
 - ESLint-Setup (Phase 1 letzter offener Punkt) — noch nicht begonnen
@@ -99,6 +100,36 @@ Gruppe. Zusätzlich Reiter „💰 Finanzen" in der Reiterleiste.
   bei jedem Update vollstaendig neu zusammengesetzt werden.
 - `useEffect` über `[character.name, balance, …]` überschreibt eine laufende
   Eingabe beim Buchen; Effekt daher nur noch über `character.name`.
+
+---
+
+### Shadowrun: StatTile-Komponente & lesbarere Beschriftung (2026-12-10)
+**Ziel:** Die Anzeigefelder der Übersicht (Attribute, Essenz, Initiative, Limits)
+sollten ihre Optik aus einer einzigen Komponente beziehen statt aus kopierten
+CSS-Klassen; die Beschriftung war auf kleinen Bildschirmen zu klein.
+
+**Befund vorher:** Neun Attribut-Kacheln aus einer `.map()`-Schleife, daneben fünf
+weitere Kacheln mit identischen, copy-pasteten Klassen — kein gemeinsames Objekt.
+
+**Umgesetzt:**
+- `src/core/uiKit.tsx` — neue Komponente `StatTile` (`label`, `value`,
+  `subLabel`, `editContent`, `valueClassName`). Beschriftung von `text-[9px]
+  text-zinc-500` auf `text-xs text-zinc-400` (12 px statt 9 px), Untertitel auf
+  `text-[11px] text-zinc-400`, jeweils `leading-tight`. Reine Optik, keine Logik.
+- `src/systems/shadowrun/ShadowrunPlugin.tsx` — Attribut- und Limit-Kacheln auf
+  `StatTile` umgestellt; ca. 30 Zeilen Duplikat entfernt. Werte, Bearbeiten-Modus
+  und Grid-Aufteilung unverändert.
+
+**Verifiziert:** `tsc --noEmit` sauber (0 Fehler) · `npm run build` erfolgreich.
+Auf ausdrücklichen Wunsch des Users **keine** Tests ergänzt/ausgeführt — die
+Sichtprüfung und die Tests übernimmt der User selbst.
+
+**Weitere Nutzung:** Andere Systeme können `StatTile` aus `core/uiKit` importieren,
+um dieselbe Optik zu erhalten; eine Pflicht-Umstellung gab es nicht.
+
+**Backup:** `backup_pnp_20261210-105341/` (uiKit.tsx + ShadowrunPlugin.tsx).
+
+**Commits (file-by-file):** `4935517` → `7e41303` (gepusht).
 
 ---
 
