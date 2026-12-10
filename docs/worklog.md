@@ -133,6 +133,34 @@ um dieselbe Optik zu erhalten; eine Pflicht-Umstellung gab es nicht.
 
 ---
 
+### Shadowrun: Karma-Reiter nutzt dieselbe StatTile-Instanz (2026-12-10)
+**Ziel:** Der Karma-Reiter sollte für die Optik dieselbe Objektinstanz
+verwenden wie die Übersichtsseite statt eigener, kopierter Klassen.
+
+**Befund vorher:** `ShadowrunKarmaView.tsx` hatte komplett eigene Kachel-Optiken
+(`text-[9px]`/`text-[8px]`, eigene Farben) und zusätzlich lokale Duplikate von
+`ATTR_KEYS` / `ATTR_LABELS`, die bereits in `shadowrunRules.ts` exportiert werden.
+
+**Umgesetzt:**
+- `src/core/uiKit.tsx` — `StatTile` erweitert: `variant` (`default` | `cyan` |
+  `emerald` | `plain`), `size` (`sm` | `md`) und `footer` (Zusatzinhalte unter dem
+  Wert, z. B. die +Karma-Buttons). Typografie liegt jetzt in zwei Lookup-Tabellen
+  (`STAT_TILE_VARIANT`, `STAT_TILE_SIZE`).
+- `src/systems/shadowrun/ShadowrunKarmaView.tsx` — Karma-Kacheln (Gesamt /
+  Ausgegeben / Verfügbar) und Metatyp-Attribut-Kacheln auf `StatTile` umgestellt;
+  lokale `ATTR_KEYS`/`ATTR_LABELS` gelöscht und stattdessen aus `shadowrunRules`
+  importiert. Beschriftungen in Attribut- und Fertigkeitslisten von 8–9 px auf
+  10–12 px angehoben. Logik, Berechnungen und Grid-Aufteilung unverändert.
+
+**Verifiziert:** `tsc --noEmit` sauber (0 Fehler) · `npm run build` erfolgreich.
+Keine Tests ausgeführt (User-Anweisung).
+
+**Backup:** `backup_pnp_20261210-142906/` (uiKit.tsx + ShadowrunKarmaView.tsx).
+
+**Commits (file-by-file):** `37229b3` → `643ed6e` (gepusht).
+
+---
+
 ## Wiederaufnahme-Checkliste
 
 1. `docs/worklog.md` (diese Datei) lesen — Stand und offene Punkte.
