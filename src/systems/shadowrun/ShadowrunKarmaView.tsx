@@ -1,7 +1,9 @@
 import React, { useState, useMemo } from "react";
 import { PluginViewProps } from "../../core/SystemPlugin";
+import { StatTile } from "../../core/uiKit";
 import { SHADOWRUN_KARMA_RULES } from "../../utils/levelUpRules";
 import { SHADOWRUN_SKILLS } from "../../data/skills/shadowrunSkills";
+import { ATTR_KEYS, ATTR_LABELS } from "./shadowrunRules";
 
 // ── Metatyp-Attribut-Maxima (SR5) ─────────────────────────
 const METATYPE_MAX_ATTRS: Record<string, Record<string, number>> = {
@@ -10,13 +12,6 @@ const METATYPE_MAX_ATTRS: Record<string, Record<string, number>> = {
   Zwerg:   { KON: 8, GES: 6, REA: 5, STR: 8, CHA: 6, INT: 6, LOG: 7, WIL: 7, EDG: 6, MAG: 6, RES: 6 },
   Ork:     { KON: 9, GES: 6, REA: 6, STR: 8, CHA: 5, INT: 6, LOG: 5, WIL: 6, EDG: 6, MAG: 6, RES: 6 },
   Troll:   { KON: 10, GES: 5, REA: 6, STR: 10, CHA: 4, INT: 5, LOG: 5, WIL: 6, EDG: 6, MAG: 6, RES: 6 },
-};
-
-const ATTR_KEYS = ["KON", "GES", "REA", "STR", "CHA", "INT", "LOG", "WIL", "EDG"] as const;
-const ATTR_LABELS: Record<string, string> = {
-  KON: "Konstitution", GES: "Geschicklichkeit", REA: "Reaktion",
-  STR: "Stärke", CHA: "Charisma", INT: "Intuition",
-  LOG: "Logik", WIL: "Willenskraft", EDG: "Edge",
 };
 
 type TabId = "overview" | "attrs" | "skills" | "qualities" | "rules";
@@ -176,11 +171,13 @@ export const ShadowrunKarmaView: React.FC<PluginViewProps> = ({
 
       {/* KARMA-ÜBERSICHT */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="p-4 bg-zinc-900 border border-cyan-800/40 rounded-xl text-center">
-          <div className="text-[9px] uppercase text-zinc-500 font-mono mb-1">Gesamt-Karma</div>
-          <div className="text-2xl font-black text-cyan-300">{totalKarma}</div>
-          {isEditing && (
-            <div className="flex justify-center gap-1 mt-2">
+        <StatTile
+          label="Gesamt-Karma"
+          value={totalKarma}
+          valueClassName="text-2xl font-black text-cyan-300"
+          variant="cyan"
+          footer={isEditing ? (
+            <div className="flex justify-center gap-1">
               {[1, 2, 3, 5, 10].map((n) => (
                 <button key={n} type="button" onClick={() => handleAddKarma(n)}
                   className="px-1.5 py-0.5 bg-cyan-800/40 hover:bg-cyan-700/60 text-cyan-300 text-[10px] font-mono rounded cursor-pointer">
@@ -188,20 +185,19 @@ export const ShadowrunKarmaView: React.FC<PluginViewProps> = ({
                 </button>
               ))}
             </div>
-          )}
-        </div>
-        <div className="p-4 bg-zinc-900 border border-zinc-800 rounded-xl text-center">
-          <div className="text-[9px] uppercase text-zinc-500 font-mono mb-1">Ausgegeben</div>
-          <div className="text-2xl font-black text-zinc-400">{spentKarma}</div>
-        </div>
-        <div className={`p-4 rounded-xl text-center border ${
-          currentKarma > 0 ? "bg-emerald-950/20 border-emerald-800/40" : "bg-zinc-900 border-zinc-800"
-        }`}>
-          <div className="text-[9px] uppercase text-zinc-500 font-mono mb-1">Verfügbar</div>
-          <div className={`text-2xl font-black ${currentKarma > 0 ? "text-emerald-300" : "text-zinc-600"}`}>
-            {currentKarma}
-          </div>
-        </div>
+          ) : undefined}
+        />
+        <StatTile
+          label="Ausgegeben"
+          value={spentKarma}
+          valueClassName="text-2xl font-black text-zinc-400"
+        />
+        <StatTile
+          label="Verfügbar"
+          value={currentKarma}
+          valueClassName={`text-2xl font-black ${currentKarma > 0 ? "text-emerald-300" : "text-zinc-600"}`}
+          variant={currentKarma > 0 ? "emerald" : "default"}
+        />
       </div>
 
       {/* PENDING KOSTEN */}
@@ -283,11 +279,14 @@ export const ShadowrunKarmaView: React.FC<PluginViewProps> = ({
             <div className="text-xs font-mono font-bold text-zinc-300 mb-2">Metatyp: {metatype}</div>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
               {ATTR_KEYS.map((key) => (
-                <div key={key} className="text-center bg-black/40 rounded-lg p-2">
-                  <div className="text-[8px] uppercase text-zinc-500 font-mono">{key}</div>
-                  <div className="text-sm font-bold text-white">{Number(character.attributes[key]) || 1}</div>
-                  <div className="text-[8px] text-zinc-600 font-mono">max {maxAttrs[key]}</div>
-                </div>
+                <StatTile
+                  key={key}
+                  label={key}
+                  value={Number(character.attributes[key]) || 1}
+                  subLabel={`max ${maxAttrs[key]}`}
+                  variant="plain"
+                  size="sm"
+                />
               ))}
             </div>
           </div>
@@ -311,15 +310,15 @@ export const ShadowrunKarmaView: React.FC<PluginViewProps> = ({
                   pending > 0 ? "bg-cyan-950/30 border-cyan-800/40" : "bg-black/30 border-zinc-800/50"
                 }`}>
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-[9px] uppercase font-mono text-zinc-400 w-8">{key}</span>
-                    <span className="text-xs text-zinc-500 truncate">{ATTR_LABELS[key]}</span>
+                    <span className="text-xs uppercase font-mono text-zinc-400 w-10">{key}</span>
+                    <span className="text-[11px] text-zinc-400 truncate">{ATTR_LABELS[key]}</span>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
                     <span className="text-sm font-black font-mono text-white">
                       {info.current}
                       {pending > 0 && <span className="text-cyan-400"> → {info.next}</span>}
                     </span>
-                    <span className="text-[9px] text-zinc-600 font-mono">/{max}</span>
+                    <span className="text-[11px] text-zinc-400 font-mono">/{max}</span>
                     {pending > 0 && (
                       <span className="text-[10px] font-mono text-amber-400 bg-amber-900/20 px-1.5 py-0.5 rounded">
                         -{info.cost} Karma
@@ -367,7 +366,7 @@ export const ShadowrunKarmaView: React.FC<PluginViewProps> = ({
                     : "border-transparent hover:bg-zinc-800/30"
                 }`}>
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-[8px] uppercase text-zinc-600 font-mono w-10 truncate">{skill.attr}</span>
+                  <span className="text-[10px] uppercase text-zinc-400 font-mono w-10 truncate">{skill.attr}</span>
                   <span className={`text-xs font-mono truncate ${skill.current > 0 ? "text-zinc-200" : "text-zinc-600"}`}>
                     {skill.name}
                   </span>
